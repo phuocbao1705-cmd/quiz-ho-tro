@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>📚 SIÊU QUIZ | Trắc nghiệm + Điền khuyết + Ca dao</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, 'Segoe UI', sans-serif; }
+        body { background: linear-gradient(145deg, #0b2b40 0%, #0a1f2a 100%); min-height: 100vh; padding: 1.5rem; }
+        .app-container { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 320px 1fr; gap: 1.5rem; }
+        .sidebar { background: rgba(255,255,255,0.96); border-radius: 2rem; padding: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); height: fit-content; position: sticky; top: 1.5rem; max-height: 90vh; overflow-y: auto; }
+        .profile-section { text-align: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid #ffb347; }
+        .mountain-icon { font-size: 2.8rem; }
+        .player-name { font-size: 1.2rem; font-weight: bold; color: #0f2c3b; }
+        .score-board { background: linear-gradient(135deg, #ffb347, #ff8c42); border-radius: 1.5rem; padding: 1rem; margin-bottom: 1rem; text-align: center; }
+        .total-points { font-size: 2rem; font-weight: bold; color: white; }
+        .points-label { font-size: 0.7rem; color: rgba(255,255,255,0.9); }
+        .high-score { background: #eef4f8; border-radius: 1rem; padding: 0.8rem; text-align: center; margin-bottom: 1.5rem; }
+        .high-score-value { font-size: 1.5rem; font-weight: bold; color: #ff8c42; }
+        .mode-selector { display: flex; gap: 0.6rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .mode-btn { flex: 1; background: #e0e7ed; color: #1e4a62; padding: 0.6rem 0.3rem; border-radius: 2rem; font-weight: bold; border: none; cursor: pointer; font-size: 0.7rem; transition: all 0.2s; }
+        .mode-btn.active { background: #ff8c42; color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .topic-group { margin: 1rem 0; }
+        .topic-title { font-size: 0.85rem; font-weight: bold; color: #1f5e7a; margin-bottom: 0.5rem; }
+        .topic-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .topic-btn { background: #f0f4f8; border: 1px solid #cbd5e1; border-radius: 2rem; padding: 0.4rem 0.9rem; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .topic-btn.active-topic { background: #ffb347; border-color: #ff8c42; color: white; }
+        .start-game-btn { background: #2ecc71; width: 100%; padding: 0.8rem; border: none; border-radius: 2rem; font-weight: bold; font-size: 1rem; color: white; cursor: pointer; margin: 1rem 0; transition: 0.2s; }
+        .start-game-btn:hover { background: #27ae60; transform: scale(1.02); }
+        .guide-section { background: #f8f9fa; border-radius: 1.2rem; padding: 1rem; margin: 1rem 0; border-left: 4px solid #ffb347; }
+        .guide-title { font-weight: bold; color: #ff8c42; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+        .guide-text { font-size: 0.7rem; color: #4a5568; line-height: 1.5; }
+        .guide-text p { margin-bottom: 0.4rem; }
+        .guide-text ul { padding-left: 1.2rem; margin: 0.3rem 0; }
+        .shop-title { font-size: 1rem; font-weight: bold; margin: 0.8rem 0 0.6rem; color: #0f2c3b; }
+        .gift-list { display: flex; flex-direction: column; gap: 0.7rem; }
+        .gift-item { background: #f9fafc; border-radius: 1rem; padding: 0.6rem; display: flex; align-items: center; justify-content: space-between; border: 1px solid #e0e7ed; }
+        .gift-info { display: flex; align-items: center; gap: 0.5rem; }
+        .gift-name { font-weight: 600; font-size: 0.8rem; }
+        .gift-price { font-size: 0.65rem; color: #ff8c42; }
+        .buy-btn { background: #ff8c42; border: none; padding: 0.2rem 0.6rem; border-radius: 1rem; font-size: 0.65rem; font-weight: bold; cursor: pointer; }
+        .quiz-container { background: rgba(255,255,255,0.96); border-radius: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; max-height: 85vh; }
+        .quiz-header { background: #0f2c3b; padding: 0.8rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; color: white; }
+        .q-counter, .quiz-score { background: #1e4a62; padding: 0.3rem 0.8rem; border-radius: 40px; font-size: 0.8rem; }
+        .quiz-score { background: #ffb347; color: #1e2f3a; }
+        .help-area { display: flex; gap: 0.5rem; }
+        .help-btn { background: #4a6a7a; border: none; padding: 0.3rem 0.8rem; border-radius: 2rem; font-weight: bold; color: white; cursor: pointer; font-size: 0.7rem; }
+        .help-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .timer-area { background: #00000055; padding: 0.2rem 0.8rem; border-radius: 60px; }
+        #mainContent { overflow-y: auto; flex: 1; padding: 1.5rem; }
+        .question-text { font-size: 1.3rem; font-weight: 700; color: #0a2b33; margin-bottom: 1.5rem; border-left: 5px solid #ffb347; padding-left: 1rem; }
+        .options-list { display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 1.5rem; }
+        .option { background: #f1f9fe; border: 2px solid #cfdfe8; border-radius: 1.2rem; padding: 0.7rem 1rem; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.2s; }
+        .option:hover { background: #e5f0f7; border-color: #ffb347; }
+        .option.selected { background: #ffe6c7; border-color: #ff9f2e; }
+        .prefix { font-weight: 800; background: #cbdbe2; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 60px; }
+        .blank-area { background: #f9fafc; border-radius: 1.2rem; padding: 1rem; margin-bottom: 1.5rem; border: 2px dashed #ffb347; }
+        .blank-input { width: 100%; padding: 0.8rem; font-size: 1rem; border: 2px solid #cfdfe8; border-radius: 1.2rem; }
+        .blank-input.correct-filled { border-color: #2ecc71; background: #f0fff4; }
+        .nav-buttons { padding: 0.5rem 1.5rem 1.2rem; display: flex; gap: 1rem; }
+        button.next-btn { background: #ff8c42; flex: 1; padding: 0.7rem; font-weight: bold; border: none; border-radius: 50px; cursor: pointer; }
+        .reset-game-btn { background: #7f8c8d; flex: 1; padding: 0.7rem; font-weight: bold; border: none; border-radius: 50px; cursor: pointer; color: white; }
+        .result-screen { padding: 0.5rem; }
+        .score-summary { background: #eef4f8; border-radius: 1.5rem; padding: 1rem; text-align: center; margin-bottom: 1rem; }
+        .final-score { font-size: 2rem; font-weight: 800; color: #ff8c42; }
+        .answers-review { max-height: 350px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem; }
+        .review-item { background: white; border-radius: 0.8rem; padding: 0.6rem; border-left: 5px solid; }
+        .review-correct { border-left-color: #2ecc71; }
+        .review-wrong { border-left-color: #e74c3c; }
+        .restart-btn { background: #0f2c3b; width: 100%; padding: 0.7rem; margin-top: 1rem; border: none; border-radius: 50px; color: white; cursor: pointer; }
+        .welcome-message { text-align: center; padding: 2rem; color: #7f8c8d; }
+        .welcome-message h3 { margin-bottom: 1rem; color: #ff8c42; }
+        @media (max-width: 800px) { .app-container { grid-template-columns: 1fr; } .sidebar { position: static; max-height: none; } }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="sidebar">
+        <div class="profile-section"><div class="mountain-icon">🎮</div><div class="player-name">Học viên</div></div>
+        
+        <div class="score-board">
+            <div class="total-points" id="totalPointsDisplay">0</div>
+            <div class="points-label">💰 ĐIỂM TÍCH LŨY</div>
+        </div>
+        <div class="high-score">
+            <div>🏆 Kỷ lục 1 game</div>
+            <div class="high-score-value" id="highScoreDisplay">0</div>
+        </div>
+        
+        <div class="guide-section">
+            <div class="guide-title">📖 HƯỚNG DẪN</div>
+            <div class="guide-text">
+                <p><strong>🎯 CÁCH CHƠI:</strong></p>
+                <ul><li>Chọn chế độ: Trắc nghiệm / Điền khuyết / Ca dao</li><li>Chọn chủ đề: Hóa học, Địa lý, Lịch sử, Vật lý</li><li>Nhấn <strong style="color:#2ecc71">"BẮT ĐẦU CHƠI"</strong></li><li>Mỗi game 6 câu hỏi, có đồng hồ đếm ngược</li></ul>
+                <p><strong>⭐ TÍNH ĐIỂM:</strong></p>
+                <ul><li>Mỗi câu <strong>đúng</strong>: +5 điểm tích lũy</li><li>Điểm tích lũy <strong>giữ nguyên</strong> khi chuyển game</li></ul>
+                <p><strong>🎁 TRỢ GIÚP:</strong></p>
+                <ul><li>💡 Gợi ý: <strong>25 điểm</strong></li><li>⚡ Trả lời luôn: <strong>50 điểm</strong></li></ul>
+            </div>
+        </div>
+        
+        <div class="mode-selector">
+            <button id="modeMcqBtn" class="mode-btn active">🔘 TRẮC NGHIỆM</button>
+            <button id="ModeBlankBtn" class="mode-btn">📝 ĐIỀN KHUYẾT</button>
+            <button id="ModeFolkBtn" class="mode-btn">🍃 CA DAO</button>
+        </div>
+        
+        <div class="topic-group" id="topicGroup">
+            <div class="topic-title">📚 CHỌN CHỦ ĐỀ</div>
+            <div class="topic-buttons" id="topicButtons"></div>
+        </div>
+        
+        <button class="start-game-btn" id="startGameBtn">🎮 BẮT ĐẦU CHƠI</button>
+        
+        <div class="shop-title">🎁 CỬA HÀNG TRỢ GIÚP</div>
+        <div class="gift-list" id="giftList"></div>
+    </div>
+    
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <div class="q-counter" id="questionCounter">📋 Chưa bắt đầu</div>
+            <div class="quiz-score" id="liveScore">🏆 Điểm: 0</div>
+            <div class="help-area">
+                <button class="help-btn" id="useHintBtn" disabled>💡 Gợi ý (25đ)</button>
+                <button class="help-btn" id="useAutoBtn" disabled>⚡ TL luôn (50đ)</button>
+            </div>
+            <div class="timer-area">⏱️ <span id="timerDisplay">--:--</span></div>
+        </div>
+        <div id="mainContent">
+            <div class="welcome-message">
+                <h3>✨ SIÊU QUIZ ✨</h3>
+                <p>📖 Xem hướng dẫn ở cột bên trái</p>
+                <p>🎮 Chọn chế độ → Chọn chủ đề → Nhấn <strong style="color:#2ecc71">"BẮT ĐẦU CHƠI"</strong></p>
+                <p>💰 Mỗi câu đúng được <strong>+5 điểm tích lũy</strong></p>
+            </div>
+        </div>
+        <div class="nav-buttons">
+            <button id="resetGameBtn" class="reset-game-btn">🔄 CHỌN LẠI</button>
+            <button id="nextBtn" class="next-btn" disabled>▶ BẮT ĐẦU</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== DỮ LIỆU CÂU HỎI ====================
+    const MCQ_DATA = {
+        HoaHoc: [
+            { text: "Ký hiệu hóa học của Sắt là gì?", options: ["Fe", "Ag", "Au", "Cu"], correct: 0 },
+            { text: "Nước là hợp chất của Hydro và?", options: ["Oxy", "Cacbon", "Nito", "Clo"], correct: 0 },
+            { text: "Nguyên tử khối của Oxi xấp xỉ?", options: ["16", "12", "14", "18"], correct: 0 },
+            { text: "Công thức hóa học của muối ăn là?", options: ["NaCl", "KCl", "CaCl2", "MgCl2"], correct: 0 },
+            { text: "Chất nào là kim loại?", options: ["Đồng", "Lưu huỳnh", "Than chì", "Silicon"], correct: 0 }
+        ],
+        DiaLy: [
+            { text: "Thủ đô của Việt Nam là?", options: ["Hà Nội", "TP.HCM", "Đà Nẵng", "Hải Phòng"], correct: 0 },
+            { text: "Sông nào dài nhất Việt Nam?", options: ["Sông Mê Kông", "Sông Hồng", "Sông Đà", "Sông Cửu Long"], correct: 0 },
+            { text: "Vịnh Hạ Long thuộc tỉnh nào?", options: ["Quảng Ninh", "Hải Phòng", "Thái Bình", "Ninh Bình"], correct: 0 },
+            { text: "Đỉnh núi cao nhất Việt Nam?", options: ["Fansipan", "Pu Si Lung", "Tây Côn Lĩnh", "Ngọc Linh"], correct: 0 },
+            { text: "Biển Đông giáp Việt Nam hướng?", options: ["Đông", "Tây", "Nam", "Bắc"], correct: 0 }
+        ],
+        LichSu: [
+            { text: "Tác giả 'Truyện Kiều' là ai?", options: ["Nguyễn Du", "Hồ Xuân Hương", "Nguyễn Đình Chiểu", "Tố Hữu"], correct: 0 },
+            { text: "Chiến thắng Điện Biên Phủ năm nào?", options: ["1954", "1945", "1975", "1968"], correct: 0 },
+            { text: "Vị vua đầu tiên nhà Nguyễn là?", options: ["Gia Long", "Minh Mạng", "Tự Đức", "Khải Định"], correct: 0 },
+            { text: "Hai Bà Trưng khởi nghĩa chống quân nào?", options: ["Đông Hán", "Nhà Tần", "Nhà Nguyên", "Nhà Minh"], correct: 0 },
+            { text: "Ngày 30/4/1975 là ngày gì?", options: ["Giải phóng MN", "Quốc khánh", "Chiến thắng ĐBP", "Thống nhất"], correct: 0 }
+        ],
+        VatLy: [
+            { text: "Đơn vị đo lực là?", options: ["Newton", "Joule", "Watt", "Pascal"], correct: 0 },
+            { text: "Vận tốc ánh sáng trong chân không?", options: ["300.000 km/s", "30.000 km/s", "3.000 km/s", "300 km/s"], correct: 0 },
+            { text: "Trái Đất quay quanh Mặt Trời theo quỹ đạo?", options: ["Hình elip", "Hình tròn", "Hình parabol", "Hyperbol"], correct: 0 },
+            { text: "Công thức tính áp suất là?", options: ["F/S", "F.s", "m.v", "P.V"], correct: 0 },
+            { text: "Đơn vị đo công suất là?", options: ["Watt", "Joule", "Newton", "Ampe"], correct: 0 }
+        ]
+    };
+    
+    const BLANK_DATA = {
+        HoaHoc: [
+            { text: "Ký hiệu hóa học của vàng là _______.", blankAnswer: "Au", normalized: ["au"] },
+            { text: "Nước có công thức hóa học là _______.", blankAnswer: "H2O", normalized: ["h2o"] },
+            { text: "Khí oxi chiếm _______% thể tích không khí.", blankAnswer: "21", normalized: ["21"] }
+        ],
+        DiaLy: [
+            { text: "Thủ đô của Việt Nam là _______.", blankAnswer: "Hà Nội", normalized: ["hà nội", "ha noi"] },
+            { text: "Vịnh Hạ Long thuộc tỉnh _______.", blankAnswer: "Quảng Ninh", normalized: ["quảng ninh", "quang ninh"] },
+            { text: "Đỉnh núi cao nhất Việt Nam là _______.", blankAnswer: "Fansipan", normalized: ["fansipan"] }
+        ],
+        LichSu: [
+            { text: "Tác giả 'Truyện Kiều' là _______.", blankAnswer: "Nguyễn Du", normalized: ["nguyễn du", "nguyen du"] },
+            { text: "Chiến thắng Điện Biên Phủ năm _______.", blankAnswer: "1954", normalized: ["1954"] },
+            { text: "Vị vua đầu tiên nhà Nguyễn là _______.", blankAnswer: "Gia Long", normalized: ["gia long"] }
+        ],
+        VatLy: [
+            { text: "Đơn vị đo lực là _______.", blankAnswer: "Newton", normalized: ["newton", "n"] },
+            { text: "Vận tốc ánh sáng là _______ km/s.", blankAnswer: "300000", normalized: ["300000"] },
+            { text: "Áp suất = _______ / diện tích.", blankAnswer: "lực", normalized: ["lực", "luc"] }
+        ]
+    };
+    
+    const FOLK_DATA = [
+        { text: "_______ ơi, thương lấy cùng bào / Một giọt máu đào hơn ao nước lã.", blankAnswer: "Nhiễu điều", normalized: ["nhiễu điều", "nhieu dieu"] },
+        { text: "Anh em như thể tay _______.", blankAnswer: "chân", normalized: ["chân", "chan"] },
+        { text: "Công cha như núi Thái Sơn / Nghĩa mẹ như nước trong nguồn _______.", blankAnswer: "chảy ra", normalized: ["chảy ra", "chay ra"] },
+        { text: "Ăn quả nhớ kẻ _______ cây.", blankAnswer: "trồng", normalized: ["trồng", "trong"] },
+        { text: "Lá lành đùm _______.", blankAnswer: "lá rách", normalized: ["lá rách", "la rach"] },
+        { text: "Uống nước nhớ _______.", blankAnswer: "nguồn", normalized: ["nguồn", "nguon"] }
+    ];
+    
+    const TOPICS = ["HoaHoc", "DiaLy", "LichSu", "VatLy"];
+    const TOPIC_NAMES = { HoaHoc: "🧪 Hóa học", DiaLy: "🌏 Địa lý", LichSu: "📜 Lịch sử", VatLy: "⚡ Vật lý" };
+    
+    const GIFTS = [
+        { id: 1, name: "Gợi ý", icon: "💡", price: 25, type: "hint", owned: 0 },
+        { id: 2, name: "Trả lời luôn", icon: "⚡", price: 50, type: "auto", owned: 0 }
+    ];
+    
+    let currentMode = "mcq";
+    let currentTopic = "HoaHoc";
+    let session = { questions: [], currentIndex: 0, gameScore: 0, timerSeconds: 70, timerInterval: null, gameActive: false, finished: false, answersLog: [] };
+    let totalPoints = 0, highScore = 0, selectedMcqIndex = null;
+    let currentGifts = JSON.parse(JSON.stringify(GIFTS));
+    let gameStarted = false;
+    
+    const mainDiv = document.getElementById('mainContent');
+    const qCounterSpan = document.getElementById('questionCounter');
+    const liveScoreSpan = document.getElementById('liveScore');
+    const timerDisplaySpan = document.getElementById('timerDisplay');
+    const totalPointsSpan = document.getElementById('totalPointsDisplay');
+    const highScoreSpan = document.getElementById('highScoreDisplay');
+    const hintBtn = document.getElementById('useHintBtn');
+    const autoBtn = document.getElementById('useAutoBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetGameBtn = document.getElementById('resetGameBtn');
+    const startGameBtn = document.getElementById('startGameBtn');
+    const modeMcq = document.getElementById('modeMcqBtn');
+    const modeBlank = document.getElementById('ModeBlankBtn');
+    const modeFolk = document.getElementById('ModeFolkBtn');
+    
+    function normalize(s) { if(!s) return ""; return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
+    
+    function isCorrect(q, ans) {
+        if(!ans) return false;
+        let norm = normalize(ans);
+        if(norm === normalize(q.blankAnswer)) return true;
+        if(q.normalized) return q.normalized.some(n => norm === normalize(n));
+        return false;
+    }
+    
+    function loadData() {
+        let p = localStorage.getItem('total_quiz'); if(p) totalPoints = parseInt(p);
+        let h = localStorage.getItem('high_quiz'); if(h) highScore = parseInt(h);
+        let g = localStorage.getItem('gifts_quiz'); if(g) { let parsed = JSON.parse(g); if(parsed.length) currentGifts = parsed; }
+        updateUI();
+    }
+    
+    function saveData() { 
+        localStorage.setItem('total_quiz', totalPoints); 
+        localStorage.setItem('high_quiz', highScore); 
+        localStorage.setItem('gifts_quiz', JSON.stringify(currentGifts));
+    }
+    
+    function updateUI() { totalPointsSpan.innerText = totalPoints; highScoreSpan.innerText = highScore; renderGiftList(); }
+    
+    function renderGiftList() {
+        let container = document.getElementById('giftList');
+        container.innerHTML = '';
+        currentGifts.forEach(g => {
+            let div = document.createElement('div'); div.className = 'gift-item';
+            div.innerHTML = `<div class="gift-info"><span>${g.icon}</span><div><div class="gift-name">${g.name}</div><div class="gift-price">💰 ${g.price}đ</div><div>x${g.owned}</div></div></div>
+                            <button class="buy-btn" data-id="${g.id}">Mua</button>`;
+            container.appendChild(div);
+        });
+        document.querySelectorAll('.buy-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                let id = parseInt(btn.dataset.id);
+                let gift = currentGifts.find(g => g.id === id);
+                if(gift && totalPoints >= gift.price) { totalPoints -= gift.price; gift.owned++; saveData(); updateUI(); updateHelpBtns(); }
+                else alert("Không đủ điểm!");
+            });
+        });
+    }
+    
+    function updateHelpBtns() {
+        let hintG = currentGifts.find(g => g.type === "hint");
+        let autoG = currentGifts.find(g => g.type === "auto");
+        let can = gameStarted && session.gameActive && !session.finished;
+        hintBtn.disabled = !can || !hintG || hintG.owned <= 0;
+        autoBtn.disabled = !can || !autoG || autoG.owned <= 0;
+    }
+    
+    function getQuestions() {
+        if(currentMode === "folk") return [...FOLK_DATA];
+        if(currentMode === "mcq") return [...(MCQ_DATA[currentTopic] || MCQ_DATA.HoaHoc)];
+        return [...(BLANK_DATA[currentTopic] || BLANK_DATA.HoaHoc)];
+    }
+    
+    function shuffle(arr) { for(let i=arr.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+    
+    function startGame() {
+        if(session.timerInterval) clearInterval(session.timerInterval);
+        let raw = getQuestions();
+        let shuffled = shuffle([...raw]).slice(0, 6);
+        session = {
+            questions: shuffled, currentIndex: 0, gameScore: 0,
+            timerSeconds: currentMode === "folk" ? 90 : 70,
+            timerInterval: null, gameActive: true, finished: false, answersLog: []
+        };
+        selectedMcqIndex = null;
+        gameStarted = true;
+        liveScoreSpan.innerText = `🏆 Điểm: 0`;
+        nextBtn.disabled = false;
+        nextBtn.innerText = "TIẾP THEO ➡️";
+        startTimer();
+        renderQuestion();
+        updateHelpBtns();
+    }
+    
+    function startTimer() {
+        if(session.timerInterval) clearInterval(session.timerInterval);
+        session.timerInterval = setInterval(() => {
+            if(!gameStarted || !session.gameActive || session.finished) return;
+            if(session.timerSeconds <= 0) finishQuiz();
+            else { session.timerSeconds--; let m = Math.floor(session.timerSeconds/60); let s = session.timerSeconds%60; timerDisplaySpan.innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`; }
+        }, 1000);
+    }
+    
+    function renderQuestion() {
+        if(!gameStarted) return;
+        let q = session.questions[session.currentIndex];
+        if(!q) return;
+        let html = `<div class="question-text">${escapeHtml(q.text)}</div>`;
+        if(currentMode === "mcq") {
+            html += `<div class="options-list">`;
+            q.options.forEach((opt, idx) => { html += `<div class="option ${selectedMcqIndex===idx?'selected':''}" data-opt="${idx}"><span class="prefix">${String.fromCharCode(65+idx)}</span><span>${escapeHtml(opt)}</span></div>`; });
+            html += `</div>`;
+        } else {
+            html += `<div class="blank-area"><input type="text" class="blank-input" placeholder="Nhập đáp án..." id="answerInput"></div>`;
+        }
+        mainDiv.innerHTML = html;
+        qCounterSpan.innerText = `📋 ${session.currentIndex+1}/${session.questions.length}`;
+        if(currentMode === "mcq") {
+            document.querySelectorAll('.option').forEach(opt => { opt.addEventListener('click', () => { let idx = parseInt(opt.dataset.opt); selectedMcqIndex = idx; document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected')); opt.classList.add('selected'); }); });
+        } else {
+            let inp = document.getElementById('answerInput');
+            if(inp) { inp.value = ""; inp.classList.remove('correct-filled'); inp.onkeypress = (e) => { if(e.key === 'Enter') submitAndNext(); }; }
+        }
+    }
+    
+    function submitAndNext() {
+        if(!gameStarted || !session.gameActive || session.finished) return;
+        let q = session.questions[session.currentIndex];
+        let isCor = false, userAns = "", correctAns = "";
+        if(currentMode === "mcq") {
+            if(selectedMcqIndex === null) { alert("Chọn đáp án!"); return; }
+            isCor = (selectedMcqIndex === q.correct);
+            userAns = q.options[selectedMcqIndex];
+            correctAns = q.options[q.correct];
+            if(isCor) { session.gameScore += 5; totalPoints += 5; }
+        } else {
+            let inp = document.getElementById('answerInput');
+            if(!inp) return;
+            userAns = inp.value.trim();
+            correctAns = q.blankAnswer;
+            isCor = isCorrect(q, userAns);
+            if(isCor) { session.gameScore += 5; totalPoints += 5; inp.classList.add('correct-filled'); }
+        }
+        liveScoreSpan.innerText = `🏆 Điểm: ${session.gameScore}`;
+        updateUI();
+        session.answersLog.push({ question: q.text, userAnswer: userAns || "(trống)", correctAnswer: correctAns, isCorrect: isCor });
+        selectedMcqIndex = null;
+        if(session.currentIndex + 1 < session.questions.length) { session.currentIndex++; renderQuestion(); }
+        else finishQuiz();
+    }
+    
+    function finishQuiz() {
+        if(session.finished) return;
+        session.finished = true; session.gameActive = false;
+        if(session.timerInterval) clearInterval(session.timerInterval);
+        if(session.gameScore > highScore) { highScore = session.gameScore; }
+        saveData(); updateUI();
+        let total = session.questions.length, correct = session.answersLog.filter(a=>a.isCorrect).length;
+        let html = `<div class="result-screen"><div class="score-summary"><div>🏁 KẾT THÚC</div><div class="final-score">${session.gameScore}/${total*5}</div><div>✅ Đúng ${correct}/${total}</div><div>✨ +${session.gameScore} điểm tích lũy</div></div><div class="answers-review">`;
+        for(let log of session.answersLog) {
+            html += `<div class="review-item ${log.isCorrect?'review-correct':'review-wrong'}"><div><strong>${escapeHtml(log.question)}</strong></div><div>📝 Bạn: ${escapeHtml(log.userAnswer)}</div><div>✔️ Đáp án: ${escapeHtml(log.correctAnswer)}</div></div>`;
+        }
+        html += `</div><button class="restart-btn" id="playAgainBtn">🎮 CHƠI LẠI</button></div>`;
+        mainDiv.innerHTML = html;
+        document.getElementById('playAgainBtn')?.addEventListener('click', () => startGame());
+        nextBtn.disabled = true;
+        gameStarted = false;
+        updateHelpBtns();
+    }
+    
+    function resetSelection() {
+        if(session.timerInterval) clearInterval(session.timerInterval);
+        gameStarted = false;
+        session.gameActive = false;
+        mainDiv.innerHTML = `<div class="welcome-message"><h3>✨ SIÊU QUIZ ✨</h3><p>📖 Xem hướng dẫn ở cột bên trái</p><p>🎮 Chọn chế độ → Chọn chủ đề → Nhấn <strong style="color:#2ecc71">"BẮT ĐẦU CHƠI"</strong></p></div>`;
+        qCounterSpan.innerText = `📋 Chưa bắt đầu`;
+        timerDisplaySpan.innerText = `--:--`;
+        liveScoreSpan.innerText = `🏆 Điểm: 0`;
+        nextBtn.disabled = true;
+        nextBtn.innerText = "▶ BẮT ĐẦU";
+        updateHelpBtns();
+    }
+    
+    function useHint() {
+        let hintG = currentGifts.find(g => g.type === "hint");
+        if(!hintG || hintG.owned <= 0 || !gameStarted || !session.gameActive || session.finished) return;
+        let q = session.questions[session.currentIndex];
+        if(currentMode === "mcq") alert(`💡 Gợi ý: ${q.options[q.correct]}`);
+        else alert(`💡 Gợi ý: ${q.blankAnswer}`);
+        hintG.owned--; saveData(); updateUI(); updateHelpBtns();
+    }
+    
+    function useAuto() {
+        let autoG = currentGifts.find(g => g.type === "auto");
+        if(!autoG || autoG.owned <= 0 || !gameStarted || !session.gameActive || session.finished) return;
+        let q = session.questions[session.currentIndex];
+        if(currentMode === "mcq") { selectedMcqIndex = q.correct; renderQuestion(); setTimeout(() => submitAndNext(), 100); }
+        else { let inp = document.getElementById('answerInput'); if(inp) { inp.value = q.blankAnswer; setTimeout(() => submitAndNext(), 150); } else submitAndNext(); }
+        autoG.owned--; saveData(); updateUI(); updateHelpBtns();
+    }
+    
+    function escapeHtml(str) { if(!str) return ""; return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+    
+    function renderTopicButtons() {
+        let container = document.getElementById('topicButtons');
+        container.innerHTML = '';
+        TOPICS.forEach(topic => {
+            let btn = document.createElement('button'); btn.className = `topic-btn ${currentTopic===topic ? 'active-topic' : ''}`; btn.innerText = TOPIC_NAMES[topic];
+            btn.onclick = () => { if(!gameStarted) { currentTopic = topic; document.querySelectorAll('.topic-btn').forEach(b=>b.classList.remove('active-topic')); btn.classList.add('active-topic'); } else alert("Đang chơi! Nhấn 'CHỌN LẠI' trước khi đổi chủ đề."); };
+            container.appendChild(btn);
+        });
+    }
+    
+    function switchMode(mode) {
+        if(gameStarted) { alert("Đang chơi! Nhấn 'CHỌN LẠI' trước khi đổi chế độ"); return; }
+        if(mode === currentMode) return;
+        currentMode = mode;
+        modeMcq.classList.remove('active'); modeBlank.classList.remove('active'); modeFolk.classList.remove('active');
+        if(mode === 'mcq') modeMcq.classList.add('active');
+        else if(mode === 'blank') modeBlank.classList.add('active');
+        else modeFolk.classList.add('active');
+        document.getElementById('topicGroup').style.display = (mode === 'folk') ? 'none' : 'block';
+    }
+    
+    loadData(); renderTopicButtons(); resetSelection();
+    nextBtn.onclick = () => { if(gameStarted) submitAndNext(); };
+    resetGameBtn.onclick = () => resetSelection();
+    startGameBtn.onclick = () => { if(!gameStarted) startGame(); else alert("Đang chơi! Nhấn 'CHỌN LẠI' để bắt đầu mới"); };
+    hintBtn.onclick = () => useHint();
+    autoBtn.onclick = () => useAuto();
+    modeMcq.onclick = () => switchMode('mcq');
+    modeBlank.onclick = () => switchMode('blank');
+    modeFolk.onclick = () => switchMode('folk');
+</script>
+</body>
+</html>
